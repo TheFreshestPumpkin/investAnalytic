@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-4">Ваш портфель</h2>
+
+{% if portfolio %}
+
+<!-- Общая информация -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-1">{{ portfolio.name }}</h5>
+                <small class="text-muted">Инвестиционный портфель</small>
+            </div>
+            <div class="text-end">
+                <h6 class="text-muted mb-1">Общая стоимость</h6>
+                <h3 class="text-primary">${{ total_value|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Аналитика -->
+{% if metrics and not metrics.error %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Доходность</h6>
+                <h4 class="{% if metrics.total_return > 0 %}text-success{% else %}text-danger{% endif %}">
+                    {{ metrics.total_return }} %
+                </h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Волатильность</h6>
+                <h4>{{ metrics.volatility }} %</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Макс. просадка</h6>
+                <h4 class="text-danger">{{ metrics.max_drawdown }} %</h4>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Таблица позиций -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">📊 Позиции</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Тикер</th>
+                        <th>Количество</th>
+                        <th>Средняя цена</th>
+                        <th>Текущая цена</th>
+                        <th>Прибыль / Убыток</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for p in positions %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ p.ticker }}
+                            </span>
+                        </td>
+                        <td>{{ p.quantity }}</td>
+                        <td>${{ p.avg_price|floatformat:2 }}</td>
+                        <td>${{ p.current_price|floatformat:2 }}</td>
+                        <td>
+                            {% if p.profit > 0 %}
+                                <span class="text-success fw-bold">
+                                    +${{ p.profit|floatformat:2 }}
+                                </span>
+                            {% else %}
+                                <span class="text-danger fw-bold">
+                                    ${{ p.profit|floatformat:2 }}
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            Нет активов в портфеле
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Форма покупки -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">➕ Добавить ценную бумагу</h5>
+
+        <form method="post" action="{% url 'add_manual' %}">
+            {% csrf_token %}
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <select class="form-select" name="ticker">
+                        {% for inst in instruments %}
+                            <option value="{{ inst.ticker }}">
+                                {{ inst.name }} ({{ inst.ticker }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <input type="number" step="0.0001"
+                           class="form-control"
+                           name="quantity"
+                           placeholder="Количество" required>
+                </div>
+
+                <div class="col-md-2">
+                    <input type="number" step="0.01"
+                           class="form-control"
+                           name="price"
+                           placeholder="Цена" required>
+                </div>
+
+                <div class="col-md-3">
+                    <input type="date"
+                           class="form-control"
+                           name="date" required>
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-success w-100">
+                        Купить
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Форма продажи -->
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="mb-3">➖ Продать актив</h5>
+
+        <form method="post" action="{% url 'sell_position' %}">
+            {% csrf_token %}
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <select class="form-select" name="ticker">
+                        {% for p in positions %}
+                            <option value="{{ p.ticker }}">
+                                {{ p.ticker }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <input type="number" step="0.0001"
+                           class="form-control"
+                           name="quantity"
+                           placeholder="Количество" required>
+                </div>
+
+                <div class="col-md-2">
+                    <input type="number" step="0.01"
+                           class="form-control"
+                           name="price"
+                           placeholder="Цена" required>
+                </div>
+
+                <div class="col-md-3">
+                    <input type="date"
+                           class="form-control"
+                           name="date" required>
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-danger w-100">
+                        Продать
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+{% else %}
+<div class="alert alert-warning">
+    У вас ещё нет портфеля.
+</div>
+{% endif %}
+
+{% endblock %}

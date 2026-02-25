@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-4"> История транзакций</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Дата</th>
+                        <th>Тикер</th>
+                        <th>Тип</th>
+                        <th>Количество</th>
+                        <th>Цена</th>
+                        <th>Сумма сделки</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                {% for t in transactions %}
+                    <tr>
+                        <td>{{ t.date }}</td>
+
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ t.ticker }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if t.transaction_type == "BUY" %}
+                                <span class="badge bg-success">
+                                    Покупка
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    Продажа
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ t.quantity }}</td>
+
+                        <td>
+                            ${{ t.price|floatformat:2 }}
+                        </td>
+
+                        <td class="fw-bold">
+                            ${{ t.total_amount|floatformat:2 }}
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            Сделок пока нет
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Аналитика портфеля</h2>
+
+{% if error %}
+    <p style="color:red;">{{ error }}</p>
+{% elif metrics.error %}
+    <p style="color:red;">{{ metrics.error }}</p>
+{% else %}
+    <p>Общая доходность: {{ metrics.total_return }} %</p>
+    <p>Волатильность: {{ metrics.volatility }} %</p>
+    <p>Максимальная просадка: {{ metrics.max_drawdown }} %</p>
+{% endif %}
+{% endblock %}

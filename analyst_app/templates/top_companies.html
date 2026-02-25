@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <h2 class="mb-4">ТОП-10 компаний по капитализации</h2>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Компания</th>
+                        <th>Тикер</th>
+                        <th>Капитализация</th>
+                        <th>Текущая цена</th>
+                        <th class="text-center">Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                {% for inst in instruments %}
+                    <tr>
+                        <td class="fw-semibold">{{ inst.name }}</td>
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ inst.ticker }}
+                            </span>
+                        </td>
+
+                        <td>
+                            ${{ inst.market_cap|floatformat:0 }}
+                        </td>
+
+                        <td class="fw-bold">
+                            ${{ inst.current_price|floatformat:2 }}
+                        </td>
+
+                        <td class="text-center">
+                            <a href="{% url 'add_to_portfolio' inst.ticker %}?quantity=1"
+                               class="btn btn-success btn-sm">
+                                Купить 1
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
