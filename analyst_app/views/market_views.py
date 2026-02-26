@@ -8,7 +8,6 @@ from analyst_app.services.market_data import get_current_price
 @login_required
 def top_companies_page(request):
 
-    # Загружаем/обновляем данные
     instruments = fetch_top_companies()
 
     return render(request, "top_companies.html", {
@@ -29,15 +28,12 @@ def add_to_portfolio(request, ticker):
 
     quantity = float(request.GET.get("quantity", 1))
     current_price = get_current_price(ticker)
-
-    # Проверяем, есть ли уже такая позиция
     position = Position.objects.filter(
         portfolio=portfolio,
         ticker=ticker
     ).first()
 
     if position:
-        # Пересчитываем среднюю цену
         total_quantity = float(position.quantity) + quantity
 
         new_avg_price = (

@@ -7,7 +7,6 @@ from analyst_app.forms import RegisterForm
 from analyst_app.models import Portfolio
 
 
-# ---------------- LOGIN ----------------
 def login_view(request):
 
     if request.method == "POST":
@@ -23,7 +22,6 @@ def login_view(request):
     return render(request, "login.html", {"form": form})
 
 
-# ---------------- REGISTER ----------------
 def register_view(request):
 
     if request.method == "POST":
@@ -43,13 +41,11 @@ def register_view(request):
     return render(request, "register.html", {"form": form})
 
 
-# ---------------- LOGOUT ----------------
 def logout_view(request):
     logout(request)
     return redirect("home")
 
 
-# ---------------- PROFILE ----------------
 @login_required
 def profile_view(request):
     return render(request, "profile.html")

@@ -16,13 +16,14 @@ from .views.auth_views import (
 urlpatterns = [
     path('login/', login_view, name='login'),
     path('register/', register_view, name='register'),
-    path('logout/', logout_view, name='logout'),
     path('profile/', profile_view, name='profile'),
     path('portfolio/', portfolio_page, name='portfolio_page'),
     path('top/', top_companies_page, name='top_companies'),
-    path('add/<str:ticker>/', add_to_portfolio, name='add_to_portfolio'),
     path('', home_page, name='home'),
-    path('add-manual/', add_manual_position, name='add_manual'),
     path('transactions/', transaction_history, name='transactions'),
+
+    path('add/<str:ticker>/', add_to_portfolio, name='add_to_portfolio'),
+    path('add-manual/', add_manual_position, name='add_manual'),
     path('sell/', sell_position, name='sell_position'),
+    path('logout/', logout_view, name='logout'),
 ]
